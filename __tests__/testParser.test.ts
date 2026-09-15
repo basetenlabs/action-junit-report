@@ -1,3 +1,4 @@
+import * as core from '@actions/core'
 import {resolveFileAndLine, resolvePath, parseFile, Transformer, parseTestReports} from '../src/testParser'
 
 /**
@@ -140,13 +141,18 @@ describe('resolvePath', () => {
 })
 
 describe('parseFile', () => {
+  afterEach(() => jest.restoreAllMocks())
+
   it('should parse CalcUtils results', async () => {
+    const info = jest.spyOn(core, 'info').mockImplementation(() => {})
     const {totalCount, skipped, annotations} = await parseFile(
       'test_results/tests/utils/target/surefire-reports/TEST-action.surefire.report.calc.CalcUtilsTest.xml'
     )
 
     expect(totalCount).toBe(2)
     expect(skipped).toBe(0)
+    expect(info).toHaveBeenCalledTimes(2)
+    expect(info).toHaveBeenCalledWith(expect.stringContaining('unexpected exception type thrown'))
     expect(annotations).toStrictEqual([
       {
         path: 'test_results/tests/utils/src/test/java/action/surefire/report/calc/CalcUtilsTest.kt',
@@ -755,10 +761,14 @@ action.surefire.report.email.InvalidEmailAddressException: Invalid email address
   })
 
   it('parse mocha test case', async () => {
+    const info = jest.spyOn(core, 'info').mockImplementation(() => {})
+    const debug = jest.spyOn(core, 'debug').mockImplementation(() => {})
     const {totalCount, skipped, annotations} = await parseFile('test_results/mocha/mocha.xml', '*', true)
 
     expect(totalCount).toBe(1)
     expect(skipped).toBe(0)
+    expect(info).not.toHaveBeenCalled()
+    expect(debug).toHaveBeenCalledWith(expect.stringContaining('config.js:1 | Config files'))
     expect(annotations).toStrictEqual([
       {
         path: '/path/test/config.js',

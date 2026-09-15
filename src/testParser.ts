@@ -397,7 +397,8 @@ async function parseSuite(
       // fish the time-taken out of the test case attributes, if present
       const testTime = testcase._attributes.time === undefined ? '' : ` (${testcase._attributes.time}s)`
 
-      core.info(`${resolvedPath}:${pos.line} | ${message.split('\n', 1)[0]}${testTime}`)
+      const logResult = failed ? core.info : core.debug
+      logResult(`${resolvedPath}:${pos.line} | ${message.split('\n', 1)[0]}${testTime}`)
 
       annotations.push({
         path: resolvedPath,
